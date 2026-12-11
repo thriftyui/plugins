@@ -24118,9 +24118,19 @@ const TIER_BLOCKS = {
 	"say-it": "SayIt.tsx",
 	lesson: "Lesson.tsx",
 	voice: "Voice.tsx",
-	"daw-chat": "DawChat.tsx",
 	pdf: "Pdf.tsx"
 };
+/** Blocks of the tier held back at Builder's launch, the music blocks: their
+*  pages and previews stay public; their code goes to no one yet -- not in
+*  Builder's library, not on the site. */
+const HELD_BLOCKS = [
+	"control-surface",
+	"metronome",
+	"sampler",
+	"keyboard"
+];
+const isHeldBlock = (id) => HELD_BLOCKS.includes(id);
+Object.fromEntries(Object.entries(TIER_BLOCKS).filter(([id]) => !isHeldBlock(id)));
 // src/server.ts
 const SITE = (process.env.THRIFTYUI_SITE ?? "https://www.thriftyui.com").replace(/\/$/, "");
 const PROJECT = process.env.CLAUDE_PROJECT_DIR ?? process.cwd();
@@ -24225,6 +24235,7 @@ function createServer() {
 	}, async ({ block }) => {
 		const id = blockOf(pageOf(block.trim()));
 		if (!(id in TIER_BLOCKS)) return failed(`"${block}" is not a block that comes with Thrifty Builder. Free blocks' pages hold their source (the page tool).`);
+		if (isHeldBlock(id)) return failed(`"${block}" is coming later, not in Thrifty Builder yet. Its page shows what it does.`);
 		if (existsSync(join(LOCAL_LIBRARY, "blocks", TIER_BLOCKS[id]))) return text(`This app has it in .thrifty-builder/library/ (from Thrifty Builder): blocks/${TIER_BLOCKS[id]}, with the files it imports beside it in that folder. Copy them into src/, keeping their paths relative to each other.`);
 		const held = await licence();
 		if (!held) return failed("This block comes with Thrifty Builder. Sign in to Thrifty Builder on this Mac, then ask again.");

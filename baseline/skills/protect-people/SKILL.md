@@ -153,7 +153,9 @@ needs to be involved, and a sample stays a sample until then:
 
 - **Health or mental health**, including anything a person could take as advice
 - **Money**: holding it, moving it, banking or investment
-- **Children:** COPPA covers services directed to under 13s, or knowingly collecting from them
+- **Children:** COPPA covers services directed to under 13s, or knowingly collecting from them. A general-audience
+  app is covered once it has actual knowledge a visitor is under 13; where it asks age, it asks neutrally -- a birth
+  month and year typed in, not a menu that starts at 13 (the FTC's COPPA FAQ, A.12, H.3, H.6)
 - **Legal matters, precise location, or people who could be harmed if found**
 
 A person who seems at risk comes before the work.

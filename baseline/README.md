@@ -11,6 +11,12 @@ A working discipline for Claude Code, for any project.
   entry and rewrites the handoff; `/baseline:init` sets a project up
   (handoff, journal, `research/`, `ideas/`, auto memory off and deleting
   commands denied in `.claude/settings.json`), asking first.
+- **Prompt improvement.** Every message that asks for something is
+  rewritten first, as the clear request someone at the top of its field
+  would act on: Claude researches, opens its reply with "Your request:
+  ...", asks only what research cannot settle, then works from the
+  rewrite. Your own words are kept as they are. Start a message with `*`
+  to skip it.
 - **Skills.** `investigation` (research with sources and locators),
   `ideas` (your ideas kept verbatim), and `protect-people` (users, developers,
   sensitive data and intellectual property, before an app has real users).

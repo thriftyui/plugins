@@ -4,7 +4,7 @@ Building with ThriftyUI (www.thriftyui.com) in Claude Code.
 
 - `/thriftyui:thriftyui` -- loads by itself when Claude writes UI in a
   project that uses the `thriftyui` package. It first reads the project's
-  facts (`scripts/info.mjs`: where the kit comes from, its palette, its
+  facts (`skills/thriftyui/scripts/info.mjs`: where the kit comes from, its palette, its
   blocks, its stack), then: look a part up before writing one, import it
   from its entry, colours as the kit's semantic scales, blocks copied and
   changed, UI text plain unless you have said otherwise, a

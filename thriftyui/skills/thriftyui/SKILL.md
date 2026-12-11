@@ -112,11 +112,15 @@ to refresh). What each changes:
 - **The palette is the user's.** One of three, never mixed: Radix's scales,
   Tailwind's palette, or a shadcn theme (`docs/guides/theming.md`), as
   `palette` above says. `bg-rose-500` works only in a Tailwind or shadcn
-  theme. To change the theme, ask; don't rewrite it. In Thrifty Builder the
-  palette is switched in its own theme columns -- App, then the Theme button
-  in the header, the colours in the right-hand column -- which write
-  `.thrifty-builder/theme.json` and the app's `src/theme.css` whole; point
-  the user there rather than editing either file.
+  theme. In Thrifty Builder the theme is set in its theme columns -- App,
+  then the Theme button in the header -- which keep it in
+  `.thrifty-builder/theme.json` and write the app's `src/theme.css` from it.
+  When the person asks for a look in words, set it with
+  `scripts/theme.mjs set` as `theme-json.md` (beside this file) says --
+  never with the file tools, never a stylesheet of colours of your own,
+  never `src/theme.css` -- so the columns open on the app's real theme and
+  undo never takes back the person's picks. A change they make in the
+  columns is told to you as it happens: theirs stands.
 - **Light or dark, when the app has its own switch:** the user's choice in
   the app wins once they have made it; until then, what a framing page asks
   (`?theme=` in the address, as Builder's preview sends), then the system's
