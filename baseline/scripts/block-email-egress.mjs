@@ -41,7 +41,7 @@ if (data) {
   // Each address, plain or URL-encoded; and its part before the @ as a
   // word of its own -- not inside a path, where it is often the user's own
   // folder (/Users/<name>) or a file's name.
-  const whole = addresses().flatMap((a) => [a, a.replace('@', '%40'), a.replace('@', '%2540')].map((n) => n.toLowerCase()))
+  const whole = addresses().flatMap((a) => [a, a.replaceAll('@', '%40'), a.replaceAll('@', '%2540')].map((n) => n.toLowerCase()))
   const locals = addresses().map((a) => new RegExp(`(?<![\\w./-])${escape(a.split('@')[0].toLowerCase())}(?![\\w/-])`))
   if (whole.some((n) => text.includes(n)) || locals.some((r) => r.test(text))) {
     const reason = `The user's email address must not be sent to an outside service (it is in the input of ${tool}). Take it out -- an API's mailto= parameter, say; the request works without it.`

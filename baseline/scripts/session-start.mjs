@@ -35,7 +35,14 @@ const read = (p) => {
     return null
   }
 }
-const noComments = (t) => t.replace(/<!--[\s\S]*?-->/g, '')
+// HTML comments taken out, again until none is left, so one cut cannot join the halves of another.
+const noComments = (t) => {
+  for (let before = ''; before !== t; ) {
+    before = t
+    t = t.replace(/<!--[\s\S]*?-->/g, '')
+  }
+  return t
+}
 
 const parts = []
 const rules = read(join(dirname(fileURLToPath(import.meta.url)), '..', 'rules', 'core.md'))
