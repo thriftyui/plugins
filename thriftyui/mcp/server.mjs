@@ -1,7 +1,6 @@
 // ThriftyUI MCP server, built by mcp/build.mjs from mcp/src/server.ts with its packages. Not edited by hand.
 import { existsSync } from "node:fs";
 import { readFile } from "node:fs/promises";
-import { homedir } from "node:os";
 import { join } from "node:path";
 import process$1 from "node:process";
 // ../node_modules/@modelcontextprotocol/server/dist/chunk-vYduTEsO.mjs
@@ -24091,55 +24090,12 @@ function serveStdio(factory, options = {}) {
 function toError(value) {
 	return value instanceof Error ? value : new Error(String(value));
 }
-// ../web/src/tier.ts
-/** The blocks in the tier, by their page's id (blocks.ts), each with its
-*  file in web/src/blocks/. */
-const TIER_BLOCKS = {
-	chat: "Chat.tsx",
-	"control-surface": "ControlSurface.tsx",
-	keyboard: "Keyboard.tsx",
-	metronome: "Metronome.tsx",
-	"radix-themes": "RadixThemes.tsx",
-	sampler: "Sampler.tsx",
-	"shadcn-themes": "ShadcnThemes.tsx",
-	"tailwind-themes": "TailwindThemes.tsx",
-	typewriter: "Typewriter.tsx",
-	"video-feed": "VideoFeed.tsx",
-	choice: "Choice.tsx",
-	"word-bank": "WordBank.tsx",
-	blank: "Blank.tsx",
-	listen: "Listen.tsx",
-	writing: "Writing.tsx",
-	order: "Order.tsx",
-	match: "Match.tsx",
-	sort: "Sort.tsx",
-	hotspot: "Hotspot.tsx",
-	media: "Media.tsx",
-	"say-it": "SayIt.tsx",
-	lesson: "Lesson.tsx",
-	voice: "Voice.tsx",
-	pdf: "Pdf.tsx"
-};
-/** Blocks of the tier held back at Builder's launch, the music blocks: their
-*  pages and previews stay public; their code goes to no one yet -- not in
-*  Builder's library, not on the site. */
-const HELD_BLOCKS = [
-	"control-surface",
-	"metronome",
-	"sampler",
-	"keyboard"
-];
-const isHeldBlock = (id) => HELD_BLOCKS.includes(id);
-Object.fromEntries(Object.entries(TIER_BLOCKS).filter(([id]) => !isHeldBlock(id)));
 // src/server.ts
 const SITE = (process.env.THRIFTYUI_SITE ?? "https://www.thriftyui.com").replace(/\/$/, "");
 const PROJECT = process.env.CLAUDE_PROJECT_DIR ?? process.cwd();
 /** The docs Thrifty Builder copies into an app: kit/docs/ beside a copy of
 *  the kit, .thrifty-builder/docs/ in an app on the npm package. */
 const LOCAL_DOCS = [join(PROJECT, "kit/docs"), join(PROJECT, ".thrifty-builder/docs")].find((d) => existsSync(join(d, "llms.txt"))) ?? join(PROJECT, "kit/docs");
-const LOCAL_LIBRARY = join(PROJECT, ".thrifty-builder/library");
-/** Where Thrifty Builder keeps its licence on a Mac (src-tauri/src/licence.rs). */
-const BUILDER_LICENCE = join(homedir(), "Library/Application Support/com.thriftyui.builder/licence");
 const text = (t) => ({ content: [{
 	type: "text",
 	text: t
@@ -24190,14 +24146,7 @@ function index() {
 	entries.catch(() => entries = void 0);
 	return entries;
 }
-/** A paid block's id, from its page (`blocks/keyboard` or `keyboard`). */
-const blockOf = (page) => page.replace(/^blocks\//, "");
-const isPaid = (e) => e.section === "Blocks" && blockOf(e.page) in TIER_BLOCKS;
-const shown = (e) => `- ${e.name} (${e.page})${isPaid(e) ? " [comes with Thrifty Builder]" : ""}: ${e.line}`;
-async function licence() {
-	if (process.env.THRIFTY_LICENCE) return process.env.THRIFTY_LICENCE.trim();
-	return readFile(BUILDER_LICENCE, "utf8").then((l) => l.trim() || null).catch(() => null);
-}
+const shown = (e) => `- ${e.name} (${e.page}): ${e.line}`;
 function createServer() {
 	const server = new McpServer({
 		name: "thriftyui",
@@ -24222,36 +24171,12 @@ function createServer() {
 		return text(found.length ? found.map(shown).join("\n") : `No page matches "${query}". The list tool shows every page.`);
 	});
 	server.registerTool("page", {
-		description: "Reads one of ThriftyUI's pages as Markdown, by its page id from list or search (as `components/dialog`): how to use the part, its props and keys, its accessibility; a free block's page holds its source.",
+		description: "Reads one of ThriftyUI's pages as Markdown, by its page id from list or search (as `components/dialog`): how to use the part, its props and keys, its accessibility; a block's page holds its source, and names the files beside it, which an app made by Thrifty Builder has in .thrifty-builder/library/.",
 		inputSchema: object({ page: string().describe("The page id, as `components/dialog`") })
 	}, async ({ page }) => {
 		const id = pageOf(page.trim());
 		if (!PAGE.test(id)) return failed(`"${page}" is not a page id. The list tool shows them.`);
 		return read(id).then(text).catch((e) => failed(local ? `No page "${id}". The list tool shows every page.` : e.message));
-	});
-	server.registerTool("paid_block", {
-		description: "Gets a block that comes with Thrifty Builder (its source and the files it imports, by their paths) for someone who bought it, to copy into the app's src/ and change there. By its page id, as `keyboard` or `blocks/keyboard`.",
-		inputSchema: object({ block: string().describe("The block, as `keyboard`") })
-	}, async ({ block }) => {
-		const id = blockOf(pageOf(block.trim()));
-		if (!(id in TIER_BLOCKS)) return failed(`"${block}" is not a block that comes with Thrifty Builder. Free blocks' pages hold their source (the page tool).`);
-		if (isHeldBlock(id)) return failed(`"${block}" is coming later, not in Thrifty Builder yet. Its page shows what it does.`);
-		if (existsSync(join(LOCAL_LIBRARY, "blocks", TIER_BLOCKS[id]))) return text(`This app has it in .thrifty-builder/library/ (from Thrifty Builder): blocks/${TIER_BLOCKS[id]}, with the files it imports beside it in that folder. Copy them into src/, keeping their paths relative to each other.`);
-		const held = await licence();
-		if (!held) return failed("This block comes with Thrifty Builder. Sign in to Thrifty Builder on this Mac, then ask again.");
-		const response = await fetch(`${SITE}/api/tier/block?id=${encodeURIComponent(id)}`, { headers: { authorization: `Licence ${held}` } }).catch(() => null);
-		if (!response) return failed(`${SITE} could not be reached.`);
-		if (response.status === 401) return failed("The licence on this Mac is not valid or has run out. Open Thrifty Builder while online to renew it.");
-		if (response.status === 403) return failed("This account does not have Thrifty Builder.");
-		if (!response.ok) return failed(`${SITE} answered ${response.status}.`);
-		const { files } = await response.json();
-		return { content: [{
-			type: "text",
-			text: `The ${id} block: ${Object.keys(files).length} files, by their paths under src/. Copy them in, keeping their paths relative to each other.`
-		}, ...Object.entries(files).map(([path, f]) => ({
-			type: "text",
-			text: f.text !== void 0 ? `File: ${path}\n\n${f.text}` : `File: ${path} (binary, base64)\n\n${f.base64 ?? ""}`
-		}))] };
 	});
 	return server;
 }

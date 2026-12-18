@@ -14,10 +14,8 @@ Building with ThriftyUI (www.thriftyui.com) in Claude Code.
 
 - The `thriftyui` MCP server (`.mcp.json`; `mcp/server.mjs`, built from
   the repository's `mcp/`) -- tools for Claude: `list`, `search` and `page`
-  for the docs, to anyone; `paid_block` for a block that comes with Thrifty
-  Builder, to someone who bought it, by the licence Thrifty Builder keeps on
-  their Mac. Claude Code asks once before starting it. Needs Node 20 or
-  later.
+  for the docs, every block's source among them. Claude Code asks once
+  before starting it. Needs Node 20 or later.
 
 The docs come from the project's `kit/docs/` in an app made by Thrifty
 Builder, and from www.thriftyui.com (`/llms.txt`, each page as Markdown)

@@ -30,7 +30,7 @@ to refresh). What each changes:
 - **`template`** -- what the app was made from; its page is
   `docs/templates/<template>.md` (`extension`: `docs/extensions.md`).
 - **`blocks`** -- blocks already in `src/blocks/`: change these, don't copy
-  them in again. **`library`** -- the paid blocks Thrifty Builder has put in
+  them in again. **`library`** -- the blocks Thrifty Builder has put in
   `.thrifty-builder/library/`: copy from there first (Blocks and layout).
 - **`stack`** -- `router`, `desktop: tauri`, `extension: chrome`: where pages,
   windows and popups go. **`packageManager`** -- use it for any install.
@@ -39,8 +39,7 @@ to refresh). What each changes:
 
 - **The thriftyui MCP server**, when connected (this plugin starts it), does
   the same lookups as tools: `list` and `search` find a page, `page` reads
-  it, `paid_block` gets a block that comes with Thrifty Builder for someone
-  who bought it. Use them in place of reading the files below.
+  it. Use them in place of reading the files below.
 - **Look the part up before writing UI.** `docs/llms.txt`, then its page
   (`docs/components/<name>.md`): usage, props, keys, and what it leaves to
   the app. A part the kit has is used, not written again.
@@ -135,13 +134,14 @@ to refresh). What each changes:
   Writing a music player from scratch "like the Music block"   // wrong
   docs/blocks/music.md's source into src/blocks/Music.tsx      // right
   ```
-- **A paid block comes from the library.** Its page has no source. The MCP
-  server's `paid_block` gives it, or says where it is. When
-  `library` above lists it, it is in `.thrifty-builder/library/`: the tier's
+- **A block with files beside it comes from the library.** Its page holds
+  the block's own source and names the files it imports. When `library`
+  above lists it, all of them are in `.thrifty-builder/library/`: the
   blocks (`blocks/`) with the files they import (`studio/`,
   `docs/colors/`). Copy the block and those files into `src/`, keep their
   paths relative to each other, and change them there. The library folder
-  is left out of git; what goes into `src/` is the app's.
+  is left out of git; what goes into `src/` is the app's. Elsewhere, they
+  are in the templates repository, github.com/thriftyui/templates.
 - **A layout is a template.** `docs/templates/<name>.md`, made of the kit's
   Page, and Column where it has columns.
 
